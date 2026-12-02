@@ -1,0 +1,64 @@
+{
+  "n_runners": 86,
+  "leaky_original_mae_min": 4.7,
+  "settings": {
+    "prerace": [
+      {
+        "model": "Gradient boosting",
+        "mae_min": 10.6,
+        "mae_sd": 0.4,
+        "r2": 0.65
+      },
+      {
+        "model": "Linear regression",
+        "mae_min": 11.0,
+        "mae_sd": 0.2,
+        "r2": 0.57
+      },
+      {
+        "model": "Ridge regression",
+        "mae_min": 11.3,
+        "mae_sd": 0.2,
+        "r2": 0.57
+      },
+      {
+        "model": "Average finish time (baseline)",
+        "mae_min": 18.7,
+        "mae_sd": 0.2,
+        "r2": -0.03
+      }
+    ],
+    "inrace": [
+      {
+        "model": "Linear regression",
+        "mae_min": 4.5,
+        "mae_sd": 0.1,
+        "r2": 0.94
+      },
+      {
+        "model": "Ridge regression",
+        "mae_min": 4.5,
+        "mae_sd": 0.1,
+        "r2": 0.94
+      },
+      {
+        "model": "Gradient boosting",
+        "mae_min": 4.9,
+        "mae_sd": 0.2,
+        "r2": 0.92
+      },
+      {
+        "model": "Riegel formula (baseline)",
+        "mae_min": 6.7,
+        "mae_sd": 0.0,
+        "r2": 0.85
+      },
+      {
+        "model": "Average finish time (baseline)",
+        "mae_min": 18.9,
+        "mae_sd": 0.2,
+        "r2": -0.03
+      }
+    ]
+  }
+}

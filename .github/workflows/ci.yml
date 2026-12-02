@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m marathon.train
+      - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t marathon-predictor .
+      - name: Smoke-test the container
+        run: |
+          docker run -d -p 8080:8080 --name app marathon-predictor
+          for i in $(seq 1 20); do curl -fs localhost:8080/health && break; sleep 2; done
+          curl -fs -X POST localhost:8080/api/predict -H 'Content-Type: application/json' \
+            -d '{"distance_4wk": 200, "avg_pace": "5:30"}'

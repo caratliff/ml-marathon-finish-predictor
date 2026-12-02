@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marathon Finish Predictor</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--text:#eef0f4;--muted:#9aa3b2;--accent:#fc4c02}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:30px;margin:0 0 6px}
+p.lead{color:var(--muted);margin:0 0 24px}
+form,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;margin-bottom:8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted)}
+input,select{width:100%;margin-top:4px;background:#1e222b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+.check{display:flex;gap:8px;align-items:center;margin-top:10px}
+.check input{width:auto;margin:0}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 22px;font:600 15px system-ui,sans-serif;cursor:pointer}
+.results{display:grid;gap:12px;margin-top:20px}
+.est b{display:block;font-size:34px;letter-spacing:-.02em}
+.est span{color:var(--muted);font-size:13px}
+.note{color:#ffcf8a;font-size:13px;margin-top:12px}
+.error{color:#ff6b6b;margin-top:16px}
+footer{color:var(--muted);font-size:12px;margin-top:32px}
+a{color:#ff8a4c}
+</style>
+</head>
+<body>
+<main>
+<h1>Marathon Finish Predictor</h1>
+<p class="lead">Estimate your marathon time from your last four weeks of training. Add your halfway split or a recent race for sharper estimates.</p>
+<form method="post">
+  <fieldset><legend>Last 4 weeks of running</legend>
+    <div class="row">
+      <label>Units<select name="unit"><option value="km" {% if form.get('unit')!='mi' %}selected{% endif %}>Kilometers</option><option value="mi" {% if form.get('unit')=='mi' %}selected{% endif %}>Miles</option></select></label>
+      <label>Total distance<input name="distance_4wk" inputmode="decimal" required placeholder="e.g. 220" value="{{ form.get('distance_4wk','') }}"></label>
+      <label>Average pace (mm:ss per unit)<input name="avg_pace" required placeholder="e.g. 5:30" value="{{ form.get('avg_pace','') }}"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="xtrain" value="1" {% if form.get('xtrain') %}checked{% endif %}> I also cross-train (cycling, swimming)</label>
+  </fieldset>
+  <fieldset><legend>Optional</legend>
+    <div class="row">
+      <label>Half-marathon split (h:mm:ss)<input name="half_split" placeholder="e.g. 1:45:00" value="{{ form.get('half_split','') }}"></label>
+      <label>Recent race distance (km)<input name="race_distance_km" inputmode="decimal" placeholder="e.g. 21.1" value="{{ form.get('race_distance_km','') }}"></label>
+      <label>Recent race time (h:mm:ss)<input name="race_time" placeholder="e.g. 1:31:18" value="{{ form.get('race_time','') }}"></label>
+    </div>
+  </fieldset>
+  <button>Predict my finish</button>
+</form>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if result %}
+<div class="results">
+  {% for e in result.estimates %}
+  <div class="card est"><span>{{ e.method }}</span><b>{{ e.finish }}</b><span>{{ e.detail }}</span></div>
+  {% endfor %}
+  {% for n in result.notes %}<p class="note">{{ n }}</p>{% endfor %}
+</div>
+{% endif %}
+<footer>Trained on 86 marathon finishers (all under 4 hours), so estimates for slower or very high-mileage runners are less reliable. <a href="https://github.com/caratliff/ml-marathon-finish-predictor">How it works</a>.</footer>
+</main>
+</body>
+</html>
